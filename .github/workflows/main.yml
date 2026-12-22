@@ -1,0 +1,26 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: |
+          unzip -o *.zip -d project || true
+          ls -R
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Build APK
+        run: |
+          cd project
+          if [ ! -f gradlew ]; then cd */; fi
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          find . -name "*.apk" -exec cp {} $GITHUB_WORKSPACE/app.apk \;
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-apk
+          path: app.apk
